@@ -38,6 +38,9 @@ public class Appointment {
     @Column(name = "scheduled_at", nullable = false)
     private OffsetDateTime scheduledAt;
 
+    @Column(name = "agenda_text", length = 2000)
+    private String agendaText;
+
     @Column(name = "created_at", nullable = false, updatable = false)
     private OffsetDateTime createdAt;
 
@@ -70,6 +73,14 @@ public class Appointment {
         this.professionalName = professionalName;
         this.location = location;
         this.scheduledAt = scheduledAt;
+    }
+
+    public void shareAgenda(String text) {
+        this.agendaText = text;
+    }
+
+    public String getAgendaText() {
+        return agendaText;
     }
 
     public void markDeleted() {

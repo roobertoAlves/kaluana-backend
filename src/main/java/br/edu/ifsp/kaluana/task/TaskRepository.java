@@ -42,6 +42,15 @@ public interface TaskRepository extends JpaRepository<Task, UUID> {
 
     long countByUserIdAndStatus(UUID userId, TaskStatus status);
 
+    @Query("""
+            select t from Task t
+            where t.userId = :userId and t.status = br.edu.ifsp.kaluana.task.TaskStatus.TODO
+              and t.postponedCount >= :minimum
+              and not exists (select 1 from TaskStep s where s.task = t)
+            order by t.postponedCount desc
+            """)
+    List<Task> findPostponedWithoutSteps(@Param("userId") UUID userId, @Param("minimum") int minimum);
+
     long countByUserIdAndStatusAndCompletedAtGreaterThanEqualAndCompletedAtLessThan(UUID userId, TaskStatus status, OffsetDateTime from, OffsetDateTime to);
 
     long countByUserIdAndStatusAndCompletedAtGreaterThanEqual(UUID userId, TaskStatus status, OffsetDateTime since);

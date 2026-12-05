@@ -6,6 +6,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.stream.IntStream;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -58,6 +59,67 @@ final class AssistantResponseParser {
             throw new AssistantUnavailableException("Resposta sem etapas válidas.");
         }
         return steps;
+    }
+
+    static final int MAX_SUPPORT_SENTENCES = 3;
+    static final int MAX_SUPPORT_LENGTH = 400;
+    static final int MIN_CHECKLIST = 3;
+    static final int MAX_CHECKLIST = 7;
+    static final int MAX_AGENDA_TOPICS = 8;
+    static final int MAX_AGENDA_LENGTH = 160;
+
+    /** Mensagem do guia: até 3 frases e 400 caracteres; a ordem só usa índices das opções recebidas. */
+    static PlanningAssistant.GuideSupport parseGuideSupport(String content, int optionCount) {
+        JsonNode node = firstJsonObject(content);
+        String message = clean(node.path("mensagem").asText(""), Integer.MAX_VALUE);
+        if (message.isEmpty()) {
+            throw new AssistantUnavailableException("Resposta sem mensagem.");
+        }
+        List<Integer> order;
+        try {
+            order = parseRanking(content, optionCount);
+        } catch (AssistantUnavailableException e) {
+            order = IntStream.range(0, optionCount).boxed().toList();
+        }
+        return new PlanningAssistant.GuideSupport(limitSentences(message), order);
+    }
+
+    static String limitSentences(String text) {
+        String[] parts = text.split("(?<=[.!?])\\s+");
+        StringBuilder out = new StringBuilder();
+        for (int i = 0; i < parts.length && i < MAX_SUPPORT_SENTENCES; i++) {
+            if (out.length() > 0) out.append(' ');
+            out.append(parts[i]);
+        }
+        String result = out.toString();
+        return result.length() > MAX_SUPPORT_LENGTH ? result.substring(0, MAX_SUPPORT_LENGTH).trim() : result;
+    }
+
+    /** Checklist: de 3 a 7 etapas. Resposta com menos de 3 não serve. */
+    static List<String> parseChecklist(String content) {
+        List<String> steps = parseSteps(content);
+        if (steps.size() < MIN_CHECKLIST) {
+            throw new AssistantUnavailableException("Resposta com poucas etapas.");
+        }
+        return steps.size() > MAX_CHECKLIST ? steps.subList(0, MAX_CHECKLIST) : steps;
+    }
+
+    static List<String> parseAgenda(String content) {
+        JsonNode topics = firstJsonObject(content).path("pauta");
+        if (!topics.isArray()) {
+            throw new AssistantUnavailableException("Resposta sem o campo 'pauta'.");
+        }
+        List<String> result = new ArrayList<>();
+        for (JsonNode node : topics) {
+            if (result.size() == MAX_AGENDA_TOPICS) break;
+            if (!node.isTextual()) continue;
+            String text = clean(node.asText(), MAX_AGENDA_LENGTH);
+            if (!text.isEmpty()) result.add(text);
+        }
+        if (result.isEmpty()) {
+            throw new AssistantUnavailableException("Resposta sem tópicos.");
+        }
+        return result;
     }
 
     static List<Integer> parseRanking(String content, int optionCount) {

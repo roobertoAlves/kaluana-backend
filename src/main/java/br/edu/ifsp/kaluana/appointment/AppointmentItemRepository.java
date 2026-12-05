@@ -17,6 +17,9 @@ public interface AppointmentItemRepository extends JpaRepository<AppointmentItem
 
     long countByAppointmentId(UUID appointmentId);
 
+    @Query("select count(i) from AppointmentItem i where i.appointmentId = :id and i.done = false")
+    long countOpenByAppointmentId(@Param("id") UUID appointmentId);
+
     interface Counts {
         UUID getAppointmentId();
 

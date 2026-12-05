@@ -34,4 +34,19 @@ class DisabledPlanningAssistant implements PlanningAssistant {
     public ParsedTaskDTO parseTask(String phrase, LocalDate today) {
         throw new AssistantUnavailableException("Assistente desligado.");
     }
+
+    @Override
+    public GuideSupport guideSupport(String question, List<String> options, String userText, Integer energyLevel) {
+        throw new AssistantUnavailableException("Assistente desligado.");
+    }
+
+    @Override
+    public List<String> checklist(String taskTitle) {
+        throw new AssistantUnavailableException("Assistente desligado.");
+    }
+
+    @Override
+    public List<String> agenda(List<String> items, List<String> facts) {
+        throw new AssistantUnavailableException("Assistente desligado.");
+    }
 }

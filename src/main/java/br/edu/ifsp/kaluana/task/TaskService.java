@@ -84,7 +84,7 @@ public class TaskService {
     public void applyReview(UUID userId, UUID taskId, ReviewAction action, LocalDate reviewedDay) {
         Task task = findOwned(userId, taskId);
         switch (action) {
-            case TOMORROW -> task.reschedule(reviewedDay.plusDays(1));
+            case TOMORROW -> task.postpone(reviewedDay.plusDays(1));
             case NO_DATE -> task.reschedule(null);
             case DONE -> task.markDone(true);
         }

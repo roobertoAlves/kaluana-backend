@@ -56,6 +56,9 @@ public class Task {
     @Column(nullable = false, length = 4)
     private TaskStatus status = TaskStatus.TODO;
 
+    @Column(name = "postponed_count", nullable = false)
+    private short postponedCount;
+
     @Column(name = "origin_appointment_id", updatable = false)
     private UUID originAppointmentId;
 
@@ -107,6 +110,16 @@ public class Task {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "A tarefa já foi concluída.");
         }
         this.dueDate = newDueDate;
+    }
+
+    /** Empurrada para outro dia pela revisão do dia: conta para o agente sugerir quebrar em etapas. */
+    public void postpone(LocalDate newDueDate) {
+        reschedule(newDueDate);
+        postponedCount++;
+    }
+
+    public int getPostponedCount() {
+        return postponedCount;
     }
 
     public void markDone(boolean done) {

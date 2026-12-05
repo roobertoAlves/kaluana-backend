@@ -73,3 +73,4 @@ app:
     timeout: ${ASSISTANT_TIMEOUT:20s}
     max-requests-per-hour: ${ASSISTANT_MAX_REQUESTS_PER_HOUR:20}
     reasoning-effort: ${ASSISTANT_REASONING_EFFORT:none}
+    provider: ${ASSISTANT_PROVIDER:ollama}

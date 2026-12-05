@@ -75,8 +75,13 @@ class AssistantGuideAndParseTest {
     @Test
     void assistenteDesligadoMantemAOrdemPadraoSemGastarCota() {
         AssistantService service = new AssistantService(new DisabledPlanningAssistant(),
-                new AssistantProperties(false, "http://localhost", "modelo", "", Duration.ofSeconds(5), 20, ""),
-                rateLimiter, taskService);
+                new AssistantProperties(false, "http://localhost", "modelo", "", Duration.ofSeconds(5), 20, "", "ollama", "http://localhost"),
+                rateLimiter, taskService, org.mockito.Mockito.mock(AiConsentService.class),
+                org.mockito.Mockito.mock(br.edu.ifsp.kaluana.appointment.AppointmentService.class),
+                org.mockito.Mockito.mock(br.edu.ifsp.kaluana.checkin.CheckInRepository.class),
+                org.mockito.Mockito.mock(br.edu.ifsp.kaluana.task.TaskRepository.class),
+                org.mockito.Mockito.mock(br.edu.ifsp.kaluana.review.DayReviewRepository.class),
+                java.time.Clock.systemUTC());
 
         assertThat(service.rankOptions(UUID.randomUUID(), "O que fazer agora?", List.of("Pausar", "Respirar", "Pedir ajuda"), 2))
                 .containsExactly(0, 1, 2);
