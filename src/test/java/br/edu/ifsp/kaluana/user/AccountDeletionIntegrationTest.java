@@ -89,7 +89,8 @@ class AccountDeletionIntegrationTest extends PostgresIntegrationTest {
         jdbc.update("INSERT INTO task_steps (task_id, text, position, done, created_at) VALUES (?, 'etapa privada', 0, false, now())", task);
         jdbc.update("INSERT INTO life_events (user_id, category, note, urgent, occurred_at, created_at) VALUES (?, 'SOCIAL', 'texto livre', false, now(), now())", old);
 
-        var service = new AccountAnonymizationService(jdbc, Clock.fixed(now, ZoneOffset.UTC), 30);
+        var service = new AccountAnonymizationService(jdbc, Clock.fixed(now, ZoneOffset.UTC), 30,
+                new AvatarService(null, null, System.getProperty("java.io.tmpdir"), 2097152));
         int total = service.anonymizeDue();
 
         assertThat(total).isEqualTo(1);

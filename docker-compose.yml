@@ -45,7 +45,11 @@ services:
       RATE_LIMIT_MAX_ATTEMPTS: ${RATE_LIMIT_MAX_ATTEMPTS:-5}
       RATE_LIMIT_WINDOW_SECONDS: ${RATE_LIMIT_WINDOW_SECONDS:-60}
       ANONYMIZE_AFTER_DAYS: ${ANONYMIZE_AFTER_DAYS:-30}
+      UPLOADS_DIR: /app/uploads
+      AVATAR_MAX_BYTES: ${AVATAR_MAX_BYTES:-2097152}
       EMAIL_CONFIRMATION_REQUIRED: ${EMAIL_CONFIRMATION_REQUIRED:-false}
+    volumes:
+      - uploads:/app/uploads
     depends_on:
       db:
         condition: service_healthy
@@ -63,3 +67,4 @@ networks:
 
 volumes:
   pgdata:
+  uploads:
