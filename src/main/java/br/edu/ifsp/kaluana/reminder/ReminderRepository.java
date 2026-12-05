@@ -10,5 +10,7 @@ public interface ReminderRepository extends JpaRepository<Reminder, UUID> {
 
     List<Reminder> findByUserIdOrderByTimeAsc(UUID userId);
 
+    long countByUserIdAndEnabledTrue(UUID userId);
+
     Optional<Reminder> findByIdAndUserId(UUID id, UUID userId);
 }

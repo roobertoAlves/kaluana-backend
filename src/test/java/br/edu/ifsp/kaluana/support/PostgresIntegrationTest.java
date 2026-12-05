@@ -16,7 +16,9 @@ import org.springframework.test.context.DynamicPropertySource;
  * KALUANA_TEST_DB_URL=jdbc:postgresql://localhost:55432/kaluana (usuário e senha: KALUANA_TEST_DB_USER/PASSWORD, padrão kaluana).
  * Cada teste roda numa transação que é desfeita no fim.
  */
-@DataJpaTest(properties = {"app.jwt.secret=segredo-de-teste-com-mais-de-32-caracteres-ok"})
+@DataJpaTest(properties = {
+        "app.jwt.secret=segredo-de-teste-com-mais-de-32-caracteres-ok",
+        "app.pairing.code-expiration-minutes=15"})
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
 @EnabledIfEnvironmentVariable(named = "KALUANA_TEST_DB_URL", matches = ".+")
 public abstract class PostgresIntegrationTest {

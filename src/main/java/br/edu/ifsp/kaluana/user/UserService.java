@@ -45,7 +45,7 @@ public class UserService {
     @Transactional
     public UserResponseDTO updateProfile(UUID userId, UpdateProfileRequestDTO request) {
         User user = findUser(userId);
-        user.updateProfile(request.name().trim(), blankToNull(request.nickname()), request.avatarColor());
+        user.updateProfile(request.name().trim(), blankToNull(request.nickname()), request.avatarColor(), request.birthDate());
         return UserResponseDTO.from(user);
     }
 

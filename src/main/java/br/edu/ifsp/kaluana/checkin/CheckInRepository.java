@@ -13,5 +13,9 @@ public interface CheckInRepository extends JpaRepository<CheckIn, UUID> {
 
     List<CheckIn> findByUserIdAndDayGreaterThanEqualOrderByDayAsc(UUID userId, LocalDate since);
 
+    Optional<CheckIn> findFirstByUserIdOrderByDayDesc(UUID userId);
+
+    long countByUserIdAndDayBetween(UUID userId, LocalDate from, LocalDate to);
+
     Optional<CheckIn> findByUserIdAndDay(UUID userId, LocalDate day);
 }

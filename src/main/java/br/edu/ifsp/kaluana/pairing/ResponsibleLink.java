@@ -74,6 +74,10 @@ public class ResponsibleLink {
         return link;
     }
 
+    public void useRelationship(LinkRelationship relationship) {
+        this.relationship = relationship;
+    }
+
     public void updatePermissions(LinkPermissionsDTO permissions) {
         this.relationship = permissions.relationship();
         this.shareEvents = permissions.events();

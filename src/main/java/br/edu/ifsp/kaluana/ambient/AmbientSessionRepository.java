@@ -11,4 +11,6 @@ public interface AmbientSessionRepository extends JpaRepository<AmbientSession, 
     List<AmbientSession> findTop100ByUserIdOrderByFinishedAtDesc(UUID userId);
 
     long countByUserIdAndModeAndFinishedAtGreaterThanEqual(UUID userId, AmbientMode mode, OffsetDateTime since);
+
+    long countByUserIdAndModeAndFinishedAtGreaterThanEqualAndFinishedAtLessThan(UUID userId, AmbientMode mode, OffsetDateTime from, OffsetDateTime to);
 }

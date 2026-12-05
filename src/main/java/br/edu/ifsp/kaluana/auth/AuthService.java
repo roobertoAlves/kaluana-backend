@@ -10,6 +10,9 @@ import org.springframework.web.server.ResponseStatusException;
 
 import br.edu.ifsp.kaluana.pairing.PairingService;
 import br.edu.ifsp.kaluana.security.JwtService;
+import br.edu.ifsp.kaluana.professional.ProfessionalProfile;
+import br.edu.ifsp.kaluana.professional.ProfessionalProfileRepository;
+import br.edu.ifsp.kaluana.professional.RegisterProfessionalRequestDTO;
 import br.edu.ifsp.kaluana.user.User;
 import br.edu.ifsp.kaluana.user.UserRepository;
 import br.edu.ifsp.kaluana.user.UserResponseDTO;
@@ -24,6 +27,7 @@ public class AuthService {
     private final JwtService jwtService;
     private final RefreshTokenService refreshTokenService;
     private final EmailVerificationService emailVerificationService;
+    private final ProfessionalProfileRepository professionalProfileRepository;
     private volatile String hashFicticio;
 
     public AuthService(
@@ -32,13 +36,15 @@ public class AuthService {
             PasswordEncoder passwordEncoder,
             JwtService jwtService,
             RefreshTokenService refreshTokenService,
-            EmailVerificationService emailVerificationService) {
+            EmailVerificationService emailVerificationService,
+            ProfessionalProfileRepository professionalProfileRepository) {
         this.userRepository = userRepository;
         this.pairingService = pairingService;
         this.passwordEncoder = passwordEncoder;
         this.jwtService = jwtService;
         this.refreshTokenService = refreshTokenService;
         this.emailVerificationService = emailVerificationService;
+        this.professionalProfileRepository = professionalProfileRepository;
     }
 
     @Transactional
@@ -70,6 +76,22 @@ public class AuthService {
         userRepository.save(user);
         pairingService.createLink(user.getId(), primaryUserId);
 
+        return respostaDoCadastro(user);
+    }
+
+    @Transactional
+    public AuthResponseDTO registerProfessional(RegisterProfessionalRequestDTO request) {
+        garantirEmailDisponivel(request.email());
+
+        User user = new User(
+                request.name().trim(),
+                request.email().trim().toLowerCase(),
+                passwordEncoder.encode(request.password()),
+                UserRole.PROFESSIONAL);
+
+        userRepository.save(user);
+        professionalProfileRepository.save(new ProfessionalProfile(
+                user.getId(), request.profession(), request.councilNumber().trim(), request.councilUf()));
         return respostaDoCadastro(user);
     }
 

@@ -11,7 +11,8 @@ public record UserResponseDTO(
     String nickname,
     String avatarColor,
     boolean emailVerified,
-    String avatarUrl
+    String avatarUrl,
+    java.time.LocalDate birthDate
 ){
     public static UserResponseDTO from(User user){
         return new UserResponseDTO(
@@ -22,7 +23,8 @@ public record UserResponseDTO(
                 user.getNickname(),
                 user.getAvatarColor(),
                 user.isEmailVerified(),
-                avatarUrl(user));
+                avatarUrl(user),
+                user.getBirthDate());
     }
 
     /** Caminho relativo da foto com a versão (muda a cada troca, para o app não usar cache velho). */

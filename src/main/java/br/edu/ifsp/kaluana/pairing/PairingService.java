@@ -15,7 +15,9 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 import br.edu.ifsp.kaluana.access.AccessSettingsService;
+import br.edu.ifsp.kaluana.guardian.MinorConsentService;
 import br.edu.ifsp.kaluana.user.User;
+import br.edu.ifsp.kaluana.user.UserRole;
 import br.edu.ifsp.kaluana.user.UserRepository;
 
 @Service
@@ -29,6 +31,7 @@ public class PairingService {
     private final ResponsibleLinkRepository responsibleLinkRepository;
     private final UserRepository userRepository;
     private final AccessSettingsService accessSettingsService;
+    private final MinorConsentService minorConsentService;
     private final long codeExpirationMinutes;
 
     public PairingService(
@@ -36,11 +39,13 @@ public class PairingService {
             ResponsibleLinkRepository responsibleLinkRepository,
             UserRepository userRepository,
             AccessSettingsService accessSettingsService,
+            MinorConsentService minorConsentService,
             PairingProperties properties) {
         this.pairingCodeRepository = pairingCodeRepository;
         this.responsibleLinkRepository = responsibleLinkRepository;
         this.userRepository = userRepository;
         this.accessSettingsService = accessSettingsService;
+        this.minorConsentService = minorConsentService;
         this.codeExpirationMinutes = properties.codeExpirationMinutes();
     }
 
@@ -114,6 +119,39 @@ public class PairingService {
     @Transactional(readOnly = true)
     public Optional<ResponsibleLink> findLink(UUID responsibleId, UUID primaryUserId) {
         return responsibleLinkRepository.findByResponsibleIdAndPrimaryUserId(responsibleId, primaryUserId);
+    }
+
+    /**
+     * Vínculo para ler dados da pessoa: além de existir, o titular não pode ser menor de 12 anos sem consentimento
+     * de um responsável legal.
+     */
+    @Transactional(readOnly = true)
+    public Optional<ResponsibleLink> findSharingLink(UUID viewerId, UUID primaryUserId) {
+        Optional<ResponsibleLink> link = findLink(viewerId, primaryUserId);
+        if (link.isPresent() && !minorConsentService.sharingAllowed(primaryUserId)) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, MinorConsentService.BLOCKED_MESSAGE);
+        }
+        return link;
+    }
+
+    /** Responsável ou profissional já cadastrado se vincula a uma pessoa pelo código que ela gerou. */
+    @Transactional
+    public LinkedUserResponseDTO linkByCode(UUID viewerId, UserRole viewerRole, String code) {
+        UUID primaryUserId = consumeCode(code);
+        if (primaryUserId.equals(viewerId)) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Você não pode se vincular à própria conta.");
+        }
+        if (isLinked(viewerId, primaryUserId)) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Você já está vinculado a esta pessoa.");
+        }
+        ResponsibleLink link = ResponsibleLink.withDefaults(viewerId, primaryUserId, accessSettingsService.find(primaryUserId));
+        if (viewerRole == UserRole.PROFESSIONAL) {
+            link.useRelationship(LinkRelationship.HEALTH_PROFESSIONAL);
+        }
+        responsibleLinkRepository.save(link);
+        User primary = findUser(primaryUserId);
+        return new LinkedUserResponseDTO(primary.getId(), primary.getName(), primary.getRole().name(),
+                OffsetDateTime.now(), LinkPermissionsDTO.from(link));
     }
 
     @Transactional(readOnly = true)

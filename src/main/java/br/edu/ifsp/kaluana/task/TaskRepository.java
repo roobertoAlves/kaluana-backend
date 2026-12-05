@@ -42,5 +42,7 @@ public interface TaskRepository extends JpaRepository<Task, UUID> {
 
     long countByUserIdAndStatus(UUID userId, TaskStatus status);
 
+    long countByUserIdAndStatusAndCompletedAtGreaterThanEqualAndCompletedAtLessThan(UUID userId, TaskStatus status, OffsetDateTime from, OffsetDateTime to);
+
     long countByUserIdAndStatusAndCompletedAtGreaterThanEqual(UUID userId, TaskStatus status, OffsetDateTime since);
 }

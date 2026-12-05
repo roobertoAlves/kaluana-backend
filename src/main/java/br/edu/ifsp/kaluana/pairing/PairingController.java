@@ -8,6 +8,7 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import br.edu.ifsp.kaluana.user.UserRole;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -37,6 +38,16 @@ public class PairingController {
     public ResponseEntity<GenerateCodeResponseDTO> generateCode(Authentication authentication) {
         UUID primaryUserId = (UUID) authentication.getPrincipal();
         return ResponseEntity.ok(pairingService.generateCode(primaryUserId));
+    }
+
+    @PostMapping("/link-by-code")
+    @PreAuthorize("hasAnyRole('RESPONSIBLE', 'PROFESSIONAL')")
+    public ResponseEntity<LinkedUserResponseDTO> linkByCode(
+            Authentication authentication,
+            @Valid @RequestBody ValidateCodeRequestDTO request) {
+        UUID viewerId = (UUID) authentication.getPrincipal();
+        UserRole role = UserRole.valueOf(authentication.getAuthorities().iterator().next().getAuthority().substring("ROLE_".length()));
+        return ResponseEntity.status(org.springframework.http.HttpStatus.CREATED).body(pairingService.linkByCode(viewerId, role, request.code()));
     }
 
     @GetMapping("/links")
