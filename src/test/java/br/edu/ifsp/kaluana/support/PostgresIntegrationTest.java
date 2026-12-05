@@ -18,7 +18,8 @@ import org.springframework.test.context.DynamicPropertySource;
  */
 @DataJpaTest(properties = {
         "app.jwt.secret=segredo-de-teste-com-mais-de-32-caracteres-ok",
-        "app.pairing.code-expiration-minutes=15"})
+        "app.pairing.code-expiration-minutes=15",
+        "spring.jpa.hibernate.ddl-auto=validate"})
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
 @EnabledIfEnvironmentVariable(named = "KALUANA_TEST_DB_URL", matches = ".+")
 public abstract class PostgresIntegrationTest {
