@@ -149,7 +149,11 @@ public class User {
         this.avatarUpdatedAt = null;
     }
 
-    public void updateProfile(String name, String nickname, String avatarColor) {
+    /** birthDate nulo mantém o valor atual. */
+    public void updateProfile(String name, String nickname, String avatarColor, java.time.LocalDate birthDate) {
+        if (birthDate != null) {
+            this.birthDate = birthDate;
+        }
         this.name = name;
         this.nickname = nickname;
         this.avatarColor = avatarColor;

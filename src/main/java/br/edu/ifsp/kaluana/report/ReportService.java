@@ -95,7 +95,7 @@ public class ReportService {
     }
 
     private ResponsibleLink authorizedLink(UUID responsibleId, UUID primaryUserId) {
-        ResponsibleLink link = pairingService.findLink(responsibleId, primaryUserId)
+        ResponsibleLink link = pairingService.findSharingLink(responsibleId, primaryUserId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Vínculo não encontrado."));
         if (!link.isShareReports()) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "A pessoa ainda não liberou relatórios para você.");

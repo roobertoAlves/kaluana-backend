@@ -11,4 +11,6 @@ public interface TimerSessionRepository extends JpaRepository<TimerSession, UUID
     List<TimerSession> findTop200ByUserIdOrderByFinishedAtDesc(UUID userId);
 
     long countByUserIdAndStatusAndFinishedAtGreaterThanEqual(UUID userId, TimerSessionStatus status, OffsetDateTime since);
+
+    long countByUserIdAndStatusAndFinishedAtGreaterThanEqualAndFinishedAtLessThan(UUID userId, TimerSessionStatus status, OffsetDateTime from, OffsetDateTime to);
 }

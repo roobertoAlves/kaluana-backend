@@ -30,7 +30,7 @@ public class ReportController {
     }
 
     @GetMapping("/linked/{primaryUserId}")
-    @PreAuthorize("hasRole('RESPONSIBLE')")
+    @PreAuthorize("hasAnyRole('RESPONSIBLE', 'PROFESSIONAL')")
     public ReportResponseDTO linkedReport(
             @AuthenticationPrincipal UUID userId,
             @PathVariable UUID primaryUserId,
@@ -39,7 +39,7 @@ public class ReportController {
     }
 
     @PostMapping("/linked/{primaryUserId}/export")
-    @PreAuthorize("hasRole('RESPONSIBLE')")
+    @PreAuthorize("hasAnyRole('RESPONSIBLE', 'PROFESSIONAL')")
     public ResponseEntity<Void> recordExport(
             @AuthenticationPrincipal UUID userId,
             @PathVariable UUID primaryUserId,

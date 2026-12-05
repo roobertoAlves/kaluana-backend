@@ -84,7 +84,7 @@ class ReportServiceTest {
 
     @Test
     void deveRecusarRelatorioQuandoNaoHaVinculo() {
-        when(pairingService.findLink(RESPONSIBLE_ID, PRIMARY_ID)).thenReturn(Optional.empty());
+        when(pairingService.findSharingLink(RESPONSIBLE_ID, PRIMARY_ID)).thenReturn(Optional.empty());
 
         assertThatThrownBy(() -> reportService.linkedReport(RESPONSIBLE_ID, PRIMARY_ID, 7))
                 .isInstanceOf(ResponseStatusException.class)
@@ -93,7 +93,7 @@ class ReportServiceTest {
 
     @Test
     void deveRecusarRelatorioQuandoUsuarioNaoLiberouParaEssaPessoa() {
-        when(pairingService.findLink(RESPONSIBLE_ID, PRIMARY_ID))
+        when(pairingService.findSharingLink(RESPONSIBLE_ID, PRIMARY_ID))
                 .thenReturn(Optional.of(link(new LinkPermissionsDTO(LinkRelationship.FAMILY, true, true, true, true, false))));
 
         assertThatThrownBy(() -> reportService.linkedReport(RESPONSIBLE_ID, PRIMARY_ID, 7))
@@ -103,7 +103,7 @@ class ReportServiceTest {
 
     @Test
     void deveIncluirSoAsSecoesAutorizadasParaAquelaPessoa() {
-        when(pairingService.findLink(RESPONSIBLE_ID, PRIMARY_ID))
+        when(pairingService.findSharingLink(RESPONSIBLE_ID, PRIMARY_ID))
                 .thenReturn(Optional.of(link(new LinkPermissionsDTO(LinkRelationship.HEALTH_PROFESSIONAL, false, true, false, true, true))));
         when(userRepository.findById(PRIMARY_ID)).thenReturn(Optional.of(user("Maria", UserRole.PRIMARY)));
         when(userRepository.findById(RESPONSIBLE_ID)).thenReturn(Optional.of(user("Dra. Ana", UserRole.RESPONSIBLE)));
@@ -147,7 +147,7 @@ class ReportServiceTest {
 
     @Test
     void registraQuandoOVinculadoVeORelatorio() {
-        when(pairingService.findLink(RESPONSIBLE_ID, PRIMARY_ID))
+        when(pairingService.findSharingLink(RESPONSIBLE_ID, PRIMARY_ID))
                 .thenReturn(Optional.of(link(new LinkPermissionsDTO(LinkRelationship.FAMILY, false, true, false, false, true))));
         when(userRepository.findById(PRIMARY_ID)).thenReturn(Optional.of(user("Maria", UserRole.PRIMARY)));
         when(userRepository.findById(RESPONSIBLE_ID)).thenReturn(Optional.of(user("Joana", UserRole.RESPONSIBLE)));
@@ -160,7 +160,7 @@ class ReportServiceTest {
 
     @Test
     void naoRegistraExportacaoSemPermissao() {
-        when(pairingService.findLink(RESPONSIBLE_ID, PRIMARY_ID))
+        when(pairingService.findSharingLink(RESPONSIBLE_ID, PRIMARY_ID))
                 .thenReturn(Optional.of(link(new LinkPermissionsDTO(LinkRelationship.FAMILY, true, true, true, true, false))));
 
         assertThatThrownBy(() -> reportService.recordExport(RESPONSIBLE_ID, PRIMARY_ID, 7))

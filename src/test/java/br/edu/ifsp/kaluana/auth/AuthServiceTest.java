@@ -42,9 +42,12 @@ class AuthServiceTest {
     @Mock
     private EmailVerificationService emailVerificationService;
 
+    @Mock
+    private br.edu.ifsp.kaluana.professional.ProfessionalProfileRepository professionalProfileRepository;
+
     @Test
     void deveCriarContaPrimariaQuandoEmailDisponivel() {
-        AuthService authService = new AuthService(userRepository, pairingService, passwordEncoder, jwtService, refreshTokenService, emailVerificationService);
+        AuthService authService = new AuthService(userRepository, pairingService, passwordEncoder, jwtService, refreshTokenService, emailVerificationService, professionalProfileRepository);
         RegisterPrimaryRequestDTO request = new RegisterPrimaryRequestDTO("Maria", "maria@example.com", "senhaSegura1");
 
         when(userRepository.existsByEmailIgnoreCase("maria@example.com")).thenReturn(false);
@@ -63,7 +66,7 @@ class AuthServiceTest {
 
     @Test
     void deveRecusarCadastroComEmailJaExistente() {
-        AuthService authService = new AuthService(userRepository, pairingService, passwordEncoder, jwtService, refreshTokenService, emailVerificationService);
+        AuthService authService = new AuthService(userRepository, pairingService, passwordEncoder, jwtService, refreshTokenService, emailVerificationService, professionalProfileRepository);
         RegisterPrimaryRequestDTO request = new RegisterPrimaryRequestDTO("Maria", "maria@example.com", "senhaSegura1");
 
         when(userRepository.existsByEmailIgnoreCase("maria@example.com")).thenReturn(true);
@@ -75,7 +78,7 @@ class AuthServiceTest {
 
     @Test
     void deveCompararSenhaMesmoQuandoEmailNaoExiste() {
-        AuthService authService = new AuthService(userRepository, pairingService, passwordEncoder, jwtService, refreshTokenService, emailVerificationService);
+        AuthService authService = new AuthService(userRepository, pairingService, passwordEncoder, jwtService, refreshTokenService, emailVerificationService, professionalProfileRepository);
 
         when(userRepository.findByEmailIgnoreCase("ninguem@example.com")).thenReturn(Optional.empty());
         when(passwordEncoder.encode(anyString())).thenReturn("hash-ficticio");
@@ -88,7 +91,7 @@ class AuthServiceTest {
 
     @Test
     void comConfirmacaoLigadaCadastroNaoEntraEEnviaOLink() {
-        AuthService authService = new AuthService(userRepository, pairingService, passwordEncoder, jwtService, refreshTokenService, emailVerificationService);
+        AuthService authService = new AuthService(userRepository, pairingService, passwordEncoder, jwtService, refreshTokenService, emailVerificationService, professionalProfileRepository);
         when(userRepository.existsByEmailIgnoreCase("maria@example.com")).thenReturn(false);
         when(passwordEncoder.encode("senhaSegura1")).thenReturn("hash-fake");
         when(emailVerificationService.confirmationRequired()).thenReturn(true);
@@ -103,7 +106,7 @@ class AuthServiceTest {
 
     @Test
     void naoEntraAntesDeConfirmarOEmail() {
-        AuthService authService = new AuthService(userRepository, pairingService, passwordEncoder, jwtService, refreshTokenService, emailVerificationService);
+        AuthService authService = new AuthService(userRepository, pairingService, passwordEncoder, jwtService, refreshTokenService, emailVerificationService, professionalProfileRepository);
         User maria = new User("Maria", "maria@example.com", "hash", UserRole.PRIMARY);
         when(userRepository.findByEmailIgnoreCase("maria@example.com")).thenReturn(Optional.of(maria));
         when(passwordEncoder.matches("senhaSegura1", "hash")).thenReturn(true);
