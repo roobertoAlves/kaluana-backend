@@ -62,6 +62,8 @@ public class ProfessionalService {
     private final GuideSessionRepository guides;
     private final DayReviewRepository reviews;
     private final ReminderRepository reminders;
+    private final br.edu.ifsp.kaluana.appointment.AppointmentRepository appointments;
+    private final br.edu.ifsp.kaluana.appointment.AppointmentItemRepository appointmentItems;
     private final Clock clock;
 
     public ProfessionalService(
@@ -77,6 +79,8 @@ public class ProfessionalService {
             GuideSessionRepository guides,
             DayReviewRepository reviews,
             ReminderRepository reminders,
+            br.edu.ifsp.kaluana.appointment.AppointmentRepository appointments,
+            br.edu.ifsp.kaluana.appointment.AppointmentItemRepository appointmentItems,
             Clock clock) {
         this.links = links;
         this.pairingService = pairingService;
@@ -90,6 +94,8 @@ public class ProfessionalService {
         this.guides = guides;
         this.reviews = reviews;
         this.reminders = reminders;
+        this.appointments = appointments;
+        this.appointmentItems = appointmentItems;
         this.clock = clock;
     }
 
@@ -166,8 +172,18 @@ public class ProfessionalService {
         LocalDate today = LocalDate.now(clock);
         Long daysWithout = !link.isShareCheckIns() ? null
                 : last == null ? null : ChronoUnit.DAYS.between(last.getDay(), today);
+        OffsetDateTime nextAt = null;
+        Integer agendaItems = null;
+        if (link.isShareAppointments()) {
+            var next = appointments.findFirstByUserIdAndScheduledAtGreaterThanEqualOrderByScheduledAtAsc(
+                    patient.getId(), OffsetDateTime.now(clock)).orElse(null);
+            if (next != null) {
+                nextAt = next.getScheduledAt();
+                agendaItems = (int) appointmentItems.countByAppointmentId(next.getId());
+            }
+        }
         return new PatientItem(patient.getId(), patient.getName(), avatarUrl, false, permissions,
-                last == null ? null : last.getDay(), daysWithout, null, null);
+                last == null ? null : last.getDay(), daysWithout, agendaItems, nextAt);
     }
 
     private static void validateRange(LocalDate from, LocalDate to) {

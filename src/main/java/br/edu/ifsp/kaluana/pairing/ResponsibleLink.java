@@ -55,6 +55,9 @@ public class ResponsibleLink {
     @Column(name = "share_reports", nullable = false)
     private boolean shareReports;
 
+    @Column(name = "share_appointments", nullable = false)
+    private boolean shareAppointments;
+
     @Column(name = "revoked_at")
     private OffsetDateTime revokedAt;
 
@@ -85,6 +88,7 @@ public class ResponsibleLink {
         this.shareUsage = permissions.usage();
         this.shareTasks = permissions.tasks();
         this.shareReports = permissions.reports();
+        this.shareAppointments = permissions.appointments();
     }
 
     @PrePersist
@@ -124,6 +128,9 @@ public class ResponsibleLink {
     }
     public boolean isShareReports() {
         return shareReports;
+    }
+    public boolean isShareAppointments() {
+        return shareAppointments;
     }
 
     public UUID otherSideOf(UUID userId) {

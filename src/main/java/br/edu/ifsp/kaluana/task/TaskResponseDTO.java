@@ -13,7 +13,8 @@ public record TaskResponseDTO(
         LocalDate dueDate,
         boolean done,
         OffsetDateTime completedAt,
-        List<Step> steps
+        List<Step> steps,
+        UUID originAppointmentId
 ) {
 
     public record Step(UUID id, String text, boolean done) {
@@ -30,6 +31,7 @@ public record TaskResponseDTO(
                 task.getCompletedAt(),
                 task.getSteps().stream()
                         .map(step -> new Step(step.getId(), step.getText(), step.isDone()))
-                        .toList());
+                        .toList(),
+                task.getOriginAppointmentId());
     }
 }

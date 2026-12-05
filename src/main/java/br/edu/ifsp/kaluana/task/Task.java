@@ -56,6 +56,9 @@ public class Task {
     @Column(nullable = false, length = 4)
     private TaskStatus status = TaskStatus.TODO;
 
+    @Column(name = "origin_appointment_id", updatable = false)
+    private UUID originAppointmentId;
+
     @Column(name = "completed_at")
     private OffsetDateTime completedAt;
 
@@ -146,6 +149,17 @@ public class Task {
 
     public UUID getId() {
         return id;
+    }
+
+    public UUID getOriginAppointmentId() {
+        return originAppointmentId;
+    }
+
+    /** Tarefa criada a partir de um combinado da consulta. */
+    public static Task fromAppointment(UUID userId, UUID appointmentId) {
+        Task task = new Task(userId);
+        task.originAppointmentId = appointmentId;
+        return task;
     }
 
     public UUID getUserId() {
