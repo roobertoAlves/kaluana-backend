@@ -44,7 +44,7 @@ public class TrustedContactService {
 
     @Transactional
     public void delete(UUID userId, UUID contactId) {
-        trustedContactRepository.delete(findOwned(userId, contactId));
+        findOwned(userId, contactId).markDeleted();
     }
 
     private void applyRequest(TrustedContact contact, TrustedContactRequestDTO request) {

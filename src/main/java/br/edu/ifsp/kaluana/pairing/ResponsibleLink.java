@@ -13,9 +13,11 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.Table;
+import org.hibernate.annotations.SQLRestriction;
 
 @Entity
 @Table(name = "responsible_links")
+@SQLRestriction("revoked_at IS NULL")
 public class ResponsibleLink {
 
     @Id
@@ -52,6 +54,9 @@ public class ResponsibleLink {
 
     @Column(name = "share_reports", nullable = false)
     private boolean shareReports;
+
+    @Column(name = "revoked_at")
+    private OffsetDateTime revokedAt;
 
     protected ResponsibleLink() {}
 
@@ -119,5 +124,9 @@ public class ResponsibleLink {
 
     public UUID otherSideOf(UUID userId) {
         return userId.equals(primaryUserId) ? responsibleId : primaryUserId;
+    }
+
+    public void revoke() {
+        this.revokedAt = OffsetDateTime.now();
     }
 }

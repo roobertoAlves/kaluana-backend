@@ -14,9 +14,11 @@ import jakarta.persistence.Id;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.PreUpdate;
 import jakarta.persistence.Table;
+import org.hibernate.annotations.SQLRestriction;
 
 @Entity
 @Table(name = "reminders")
+@SQLRestriction("deleted_at IS NULL")
 public class Reminder {
 
     @Id
@@ -51,6 +53,9 @@ public class Reminder {
 
     @Column(name = "updated_at", nullable = false)
     private OffsetDateTime updatedAt;
+
+    @Column(name = "deleted_at")
+    private OffsetDateTime deletedAt;
 
     protected Reminder() {
     }
@@ -111,5 +116,9 @@ public class Reminder {
 
     public boolean isEnabled() {
         return enabled;
+    }
+
+    public void markDeleted() {
+        this.deletedAt = OffsetDateTime.now();
     }
 }

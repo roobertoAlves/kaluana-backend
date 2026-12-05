@@ -58,6 +58,8 @@ class TaskServiceIntegrationTest extends PostgresIntegrationTest {
         em.flush();
 
         assertThat(jdbc.queryForObject("SELECT count(*) FROM task_steps WHERE task_id = ?", Integer.class, created.id()))
-                .isZero();
+                .isEqualTo(3);
+        assertThat(jdbc.queryForObject("SELECT deleted_at IS NOT NULL FROM tasks WHERE id = ?", Boolean.class, created.id()))
+                .isTrue();
     }
 }
