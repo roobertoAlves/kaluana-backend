@@ -12,9 +12,11 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.Table;
+import org.hibernate.annotations.SQLRestriction;
 
 @Entity
 @Table(name = "trusted_contacts")
+@SQLRestriction("deleted_at IS NULL")
 public class TrustedContact {
 
     @Id
@@ -36,6 +38,9 @@ public class TrustedContact {
 
     @Column(name = "created_at", nullable = false, updatable = false)
     private OffsetDateTime createdAt;
+
+    @Column(name = "deleted_at")
+    private OffsetDateTime deletedAt;
 
     protected TrustedContact() {
     }
@@ -73,5 +78,9 @@ public class TrustedContact {
 
     public String getValue() {
         return value;
+    }
+
+    public void markDeleted() {
+        this.deletedAt = OffsetDateTime.now();
     }
 }

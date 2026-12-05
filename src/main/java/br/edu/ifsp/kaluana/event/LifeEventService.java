@@ -37,7 +37,7 @@ public class LifeEventService {
     public void delete(UUID userId, UUID eventId) {
         LifeEvent event = lifeEventRepository.findByIdAndUserId(eventId, userId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Evento não encontrado."));
-        lifeEventRepository.delete(event);
+        event.markDeleted();
     }
 
     private static String blankToNull(String text) {

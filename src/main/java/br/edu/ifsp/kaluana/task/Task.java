@@ -22,10 +22,12 @@ import jakarta.persistence.OrderBy;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.PreUpdate;
 import jakarta.persistence.Table;
+import org.hibernate.annotations.SQLRestriction;
 
 
 @Entity
 @Table(name = "tasks")
+@SQLRestriction("deleted_at IS NULL")
 public class Task {
 
     public static final int MAX_STEPS = 12;
@@ -66,6 +68,9 @@ public class Task {
     @OneToMany(mappedBy = "task")
     @OrderBy("position ASC")
     private List<TaskStep> steps = new ArrayList<>();
+
+    @Column(name = "deleted_at")
+    private OffsetDateTime deletedAt;
 
     protected Task() {
     }
@@ -173,5 +178,9 @@ public class Task {
 
     public List<TaskStep> getSteps() {
         return Collections.unmodifiableList(steps);
+    }
+
+    public void markDeleted() {
+        this.deletedAt = OffsetDateTime.now();
     }
 }

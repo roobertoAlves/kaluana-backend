@@ -100,7 +100,7 @@ public class PairingService {
                 .filter(l -> l.otherSideOf(userId).equals(otherUserId))
                 .findFirst()
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Vínculo não encontrado."));
-        responsibleLinkRepository.delete(link);
+        link.revoke();
     }
 
     @Transactional

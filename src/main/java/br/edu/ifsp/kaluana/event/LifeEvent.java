@@ -12,9 +12,11 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.Table;
+import org.hibernate.annotations.SQLRestriction;
 
 @Entity
 @Table(name = "life_events")
+@SQLRestriction("deleted_at IS NULL")
 public class LifeEvent {
 
     @Id
@@ -39,6 +41,9 @@ public class LifeEvent {
 
     @Column(name = "created_at", nullable = false, updatable = false)
     private OffsetDateTime createdAt;
+
+    @Column(name = "deleted_at")
+    private OffsetDateTime deletedAt;
 
     protected LifeEvent() {
     }
@@ -78,5 +83,9 @@ public class LifeEvent {
 
     public OffsetDateTime getOccurredAt() {
         return occurredAt;
+    }
+
+    public void markDeleted() {
+        this.deletedAt = OffsetDateTime.now();
     }
 }

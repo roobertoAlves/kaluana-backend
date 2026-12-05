@@ -40,7 +40,7 @@ public class ReminderService {
 
     @Transactional
     public void delete(UUID userId, UUID reminderId) {
-        reminderRepository.delete(findOwned(userId, reminderId));
+        findOwned(userId, reminderId).markDeleted();
     }
 
     private void applyRequest(Reminder reminder, ReminderRequestDTO request) {

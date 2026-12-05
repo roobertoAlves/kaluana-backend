@@ -51,9 +51,7 @@ public class TaskService {
 
     @Transactional
     public void delete(UUID userId, UUID taskId) {
-        Task task = findOwned(userId, taskId);
-        taskStepRepository.deleteAll(task.getSteps());
-        taskRepository.delete(task);
+        findOwned(userId, taskId).markDeleted();
     }
 
     @Transactional
