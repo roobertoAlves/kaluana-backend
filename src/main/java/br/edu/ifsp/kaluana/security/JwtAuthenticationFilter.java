@@ -4,6 +4,8 @@ import java.io.IOException;
 import java.util.List;
 
 import org.springframework.lang.NonNull;
+
+import br.edu.ifsp.kaluana.user.UserRepository;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -19,9 +21,11 @@ import jakarta.servlet.http.HttpServletResponse;
 public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
     private final JwtService jwtService;
+    private final UserRepository userRepository;
 
-    public JwtAuthenticationFilter(JwtService jwtService) {
+    public JwtAuthenticationFilter(JwtService jwtService, UserRepository userRepository) {
         this.jwtService = jwtService;
+        this.userRepository = userRepository;
     }
 
     @Override
@@ -36,6 +40,9 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             String token = header.substring("Bearer ".length());
             try{
                 JwtService.ParsedToken parsed = jwtService.parse(token);
+                if (!userRepository.existsById(parsed.userId())) {
+                    throw new IllegalStateException("Conta excluída ou inexistente.");
+                }
                 List<SimpleGrantedAuthority> authorities = List.of(new SimpleGrantedAuthority("ROLE_" + parsed.role()));
                 var authentication = new UsernamePasswordAuthenticationToken(parsed.userId(), null, authorities);
                 SecurityContextHolder.getContext().setAuthentication(authentication);

@@ -1,6 +1,11 @@
 package br.edu.ifsp.kaluana.user;
 
+import java.time.OffsetDateTime;
 import java.util.UUID;
+
+import br.edu.ifsp.kaluana.auth.RefreshTokenRepository;
+import br.edu.ifsp.kaluana.pairing.ResponsibleLink;
+import br.edu.ifsp.kaluana.pairing.ResponsibleLinkRepository;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -11,9 +16,25 @@ import org.springframework.web.server.ResponseStatusException;
 public class UserService {
 
     private final UserRepository userRepository;
+    private final ResponsibleLinkRepository responsibleLinkRepository;
+    private final RefreshTokenRepository refreshTokenRepository;
 
-    public UserService(UserRepository userRepository) {
+    public UserService(
+            UserRepository userRepository,
+            ResponsibleLinkRepository responsibleLinkRepository,
+            RefreshTokenRepository refreshTokenRepository) {
         this.userRepository = userRepository;
+        this.responsibleLinkRepository = responsibleLinkRepository;
+        this.refreshTokenRepository = refreshTokenRepository;
+    }
+
+    /** Exclusão lógica da conta: some do app, perde vínculos e sessões; a anonimização vem depois (job diário). */
+    @Transactional
+    public void deleteAccount(UUID userId) {
+        User user = findUser(userId);
+        responsibleLinkRepository.findAllInvolving(userId).forEach(ResponsibleLink::revoke);
+        refreshTokenRepository.revokeAllOf(userId, OffsetDateTime.now());
+        user.markDeleted();
     }
 
     @Transactional(readOnly = true)
