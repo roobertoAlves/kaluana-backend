@@ -15,9 +15,11 @@ import org.springframework.web.server.ResponseStatusException;
 public class TaskService {
 
     private final TaskRepository taskRepository;
+    private final TaskStepRepository taskStepRepository;
 
-    public TaskService(TaskRepository taskRepository) {
+    public TaskService(TaskRepository taskRepository, TaskStepRepository taskStepRepository) {
         this.taskRepository = taskRepository;
+        this.taskStepRepository = taskStepRepository;
     }
 
     @Transactional(readOnly = true)
@@ -35,7 +37,9 @@ public class TaskService {
         if (request.steps() != null) {
             request.steps().forEach(text -> task.addStep(text.trim()));
         }
-        return TaskResponseDTO.from(taskRepository.save(task));
+        Task saved = taskRepository.save(task);
+        taskStepRepository.saveAll(saved.getSteps());
+        return TaskResponseDTO.from(saved);
     }
 
     @Transactional
@@ -47,14 +51,16 @@ public class TaskService {
 
     @Transactional
     public void delete(UUID userId, UUID taskId) {
-        taskRepository.delete(findOwned(userId, taskId));
+        Task task = findOwned(userId, taskId);
+        taskStepRepository.deleteAll(task.getSteps());
+        taskRepository.delete(task);
     }
 
     @Transactional
     public TaskResponseDTO addStep(UUID userId, UUID taskId, TaskStepRequestDTO request) {
         Task task = findOwned(userId, taskId);
-        task.addStep(request.text().trim());
-        return TaskResponseDTO.from(taskRepository.saveAndFlush(task));
+        taskStepRepository.save(task.addStep(request.text().trim()));
+        return TaskResponseDTO.from(task);
     }
 
     @Transactional
@@ -67,7 +73,7 @@ public class TaskService {
     @Transactional
     public TaskResponseDTO removeStep(UUID userId, UUID taskId, UUID stepId) {
         Task task = findOwned(userId, taskId);
-        task.removeStep(stepId);
+        taskStepRepository.delete(task.removeStep(stepId));
         return TaskResponseDTO.from(task);
     }
 
