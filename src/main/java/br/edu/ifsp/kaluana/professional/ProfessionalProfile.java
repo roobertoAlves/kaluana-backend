@@ -3,6 +3,9 @@ package br.edu.ifsp.kaluana.professional;
 import java.time.OffsetDateTime;
 import java.util.UUID;
 
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -26,6 +29,7 @@ public class ProfessionalProfile {
     @Column(name = "council_number", nullable = false, length = 20)
     private String councilNumber;
 
+    @JdbcTypeCode(SqlTypes.CHAR)
     @Column(name = "council_uf", nullable = false, length = 2, columnDefinition = "char(2)")
     private String councilUf;
 
