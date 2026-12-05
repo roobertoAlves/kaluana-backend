@@ -94,6 +94,13 @@ public class AppointmentController {
         service.deleteItem(userId, id, itemId);
     }
 
+    @PutMapping("/{id}/agenda")
+    @PreAuthorize("hasRole('PRIMARY')")
+    public AppointmentResponse shareAgenda(@AuthenticationPrincipal UUID userId, @PathVariable UUID id,
+            @Valid @RequestBody AppointmentDTOs.AgendaRequest request) {
+        return service.shareAgenda(userId, id, request.text());
+    }
+
     @PostMapping("/{id}/agreements")
     @PreAuthorize("hasRole('PRIMARY')")
     @ResponseStatus(HttpStatus.CREATED)

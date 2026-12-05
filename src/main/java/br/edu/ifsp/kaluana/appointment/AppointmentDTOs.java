@@ -67,6 +67,12 @@ public final class AppointmentDTOs {
             OffsetDateTime scheduledAt,
             long itemsTotal,
             long itemsDone,
-            List<ItemResponse> items) {
+            List<ItemResponse> items,
+            String agendaText) {
+    }
+
+    public record AgendaRequest(
+            @Size(max = 2000, message = "A pauta pode ter até 2000 caracteres.")
+            String text) {
     }
 }

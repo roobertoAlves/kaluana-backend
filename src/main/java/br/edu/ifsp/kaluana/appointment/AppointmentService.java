@@ -84,6 +84,14 @@ public class AppointmentService {
         appointment.markDeleted();
     }
 
+    /** A pauta fica salva na consulta; quem a pessoa autorizou (permissão "consultas") passa a vê-la. Texto vazio apaga. */
+    @Transactional
+    public AppointmentResponse shareAgenda(UUID userId, UUID appointmentId, String text) {
+        Appointment appointment = findOwned(userId, appointmentId);
+        appointment.shareAgenda(blankToNull(text));
+        return withItems(appointment, items.findByAppointmentIdOrderByCreatedAtAsc(appointmentId));
+    }
+
     @Transactional
     public ItemResponse addItem(UUID userId, UUID appointmentId, ItemRequest request) {
         return addItem(userId, appointmentId, request.text(), ItemOrigin.USER, request.done());
@@ -158,14 +166,14 @@ public class AppointmentService {
         return list.stream().map(a -> {
             var c = counts.get(a.getId());
             return new AppointmentResponse(a.getId(), a.getTitle(), a.getProfessionalName(), a.getLocation(),
-                    a.getScheduledAt(), c == null ? 0 : c.getTotal(), c == null ? 0 : c.getDone(), null);
+                    a.getScheduledAt(), c == null ? 0 : c.getTotal(), c == null ? 0 : c.getDone(), null, a.getAgendaText());
         }).toList();
     }
 
     private AppointmentResponse withItems(Appointment a, List<AppointmentItem> list) {
         List<ItemResponse> responses = list.stream().map(ItemResponse::from).toList();
         return new AppointmentResponse(a.getId(), a.getTitle(), a.getProfessionalName(), a.getLocation(), a.getScheduledAt(),
-                responses.size(), responses.stream().filter(ItemResponse::done).count(), responses);
+                responses.size(), responses.stream().filter(ItemResponse::done).count(), responses, a.getAgendaText());
     }
 
     private Appointment findOwned(UUID userId, UUID appointmentId) {

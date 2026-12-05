@@ -15,6 +15,11 @@ public record AssistantProperties(
         @DefaultValue("20s") Duration timeout,
         @DefaultValue("20") int maxRequestsPerHour,
 
-        @DefaultValue("none") String reasoningEffort
+        @DefaultValue("none") String reasoningEffort,
+
+        /** "ollama" (API compatível com OpenAI, dev) ou "anthropic" (Claude Haiku 5.5). */
+        @DefaultValue("ollama") String provider,
+
+        @DefaultValue("https://api.anthropic.com") String anthropicBaseUrl
 ) {
 }

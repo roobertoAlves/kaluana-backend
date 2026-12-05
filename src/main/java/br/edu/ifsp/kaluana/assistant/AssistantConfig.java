@@ -8,8 +8,11 @@ class AssistantConfig {
 
     @Bean
     PlanningAssistant planningAssistant(AssistantProperties properties) {
-        return properties.enabled()
-                ? new OpenAiCompatiblePlanningAssistant(properties)
-                : new DisabledPlanningAssistant();
+        if (!properties.enabled()) {
+            return new DisabledPlanningAssistant();
+        }
+        return "anthropic".equalsIgnoreCase(properties.provider())
+                ? new AnthropicPlanningAssistant(properties)
+                : new OpenAiCompatiblePlanningAssistant(properties);
     }
 }
