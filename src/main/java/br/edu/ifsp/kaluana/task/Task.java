@@ -10,7 +10,6 @@ import java.util.UUID;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
 
-import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -64,7 +63,7 @@ public class Task {
     @Column(name = "updated_at", nullable = false)
     private OffsetDateTime updatedAt;
 
-    @OneToMany(mappedBy = "task", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OneToMany(mappedBy = "task")
     @OrderBy("position ASC")
     private List<TaskStep> steps = new ArrayList<>();
 
@@ -127,8 +126,10 @@ public class Task {
         findStep(stepId).update(text, done);
     }
 
-    public void removeStep(UUID stepId) {
-        steps.remove(findStep(stepId));
+    public TaskStep removeStep(UUID stepId) {
+        TaskStep step = findStep(stepId);
+        steps.remove(step);
+        return step;
     }
 
     private TaskStep findStep(UUID stepId) {
