@@ -233,6 +233,29 @@ class ProfessionalIntegrationTest extends PostgresIntegrationTest {
     }
 
     @Test
+    void listaMostraAProximaConsultaEOsItensDaPautaSoComPermissao() {
+        UUID pro = insertUser("PROFESSIONAL");
+        UUID shared = user("PRIMARY", "Libera");
+        UUID hidden = user("PRIMARY", "Nao libera");
+        link(pro, shared, "HEALTH_PROFESSIONAL", false, false, false, false, true);
+        link(pro, hidden, "HEALTH_PROFESSIONAL", false, false, false, false, true);
+        jdbc.update("UPDATE responsible_links SET share_appointments = true WHERE primary_user_id = ?", shared);
+        for (UUID patient : new UUID[] {shared, hidden}) {
+            UUID appointment = UUID.randomUUID();
+            jdbc.update("INSERT INTO appointments (id, user_id, title, scheduled_at) VALUES (?, ?, 'Retorno', '2027-03-12T14:00:00Z')", appointment, patient);
+            jdbc.update("INSERT INTO appointment_items (appointment_id, text) VALUES (?, 'a'), (?, 'b')", appointment, appointment);
+        }
+
+        var items = professional.patients(pro, 0, 20).items();
+
+        assertThat(items.get(0).name()).isEqualTo("Libera");
+        assertThat(items.get(0).agendaItems()).isEqualTo(2);
+        assertThat(items.get(0).nextAppointment()).isNotNull();
+        assertThat(items.get(1).agendaItems()).isNull();
+        assertThat(items.get(1).nextAppointment()).isNull();
+    }
+
+    @Test
     void vincularPorCodigoCriaVinculoDeProfissionalDeSaude() {
         UUID pro = insertUser("PROFESSIONAL");
         UUID patient = user("PRIMARY", "Paciente");

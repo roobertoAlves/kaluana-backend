@@ -72,6 +72,8 @@ public class AccountAnonymizationService {
         jdbc.update("UPDATE life_events SET note = NULL WHERE user_id = ?", userId);
         jdbc.update("UPDATE reminders SET title = ? WHERE user_id = ?", REMOVED, userId);
         jdbc.update("UPDATE trusted_contacts SET name = ?, contact_value = ? WHERE user_id = ?", REMOVED, REMOVED, userId);
+        jdbc.update("UPDATE appointment_items SET text = ? WHERE appointment_id IN (SELECT id FROM appointments WHERE user_id = ?)", REMOVED, userId);
+        jdbc.update("UPDATE appointments SET title = ?, professional_name = NULL, location = NULL WHERE user_id = ?", REMOVED, userId);
         jdbc.update("UPDATE timer_sessions SET task = ? WHERE user_id = ?", REMOVED, userId);
         jdbc.update("UPDATE day_plans SET note = NULL WHERE user_id = ?", userId);
         jdbc.update("UPDATE day_plan_blocks SET title = ? WHERE plan_id IN (SELECT id FROM day_plans WHERE user_id = ?)", REMOVED, userId);
