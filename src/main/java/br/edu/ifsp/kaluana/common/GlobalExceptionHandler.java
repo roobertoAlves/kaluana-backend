@@ -59,6 +59,12 @@ public class GlobalExceptionHandler {
                 .body(ApiError.of(403, "Você não tem permissão para acessar este recurso."));
     }
 
+    @ExceptionHandler(org.springframework.web.multipart.MaxUploadSizeExceededException.class)
+    public ResponseEntity<ApiError> handleUploadTooLarge(org.springframework.web.multipart.MaxUploadSizeExceededException ex) {
+        return ResponseEntity.status(HttpStatus.PAYLOAD_TOO_LARGE)
+                .body(ApiError.of(413, "A foto é grande demais. O limite é 2 MB."));
+    }
+
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ApiError> handleException(Exception ex) {
         logger.error("Erro inesperado ao processar a requisição", ex);

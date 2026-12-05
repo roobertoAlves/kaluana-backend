@@ -46,6 +46,15 @@ public class User {
     @Column(name = "avatar_color", length = 7)
     private String avatarColor;
 
+    @Column(name = "avatar_path", length = 80)
+    private String avatarPath;
+
+    @Column(name = "avatar_updated_at")
+    private OffsetDateTime avatarUpdatedAt;
+
+    @Column(name = "birth_date")
+    private java.time.LocalDate birthDate;
+
     @Column(name = "email_verified", nullable = false)
     private boolean emailVerified;
 
@@ -118,6 +127,26 @@ public class User {
     }
     public String getAvatarColor() {
         return avatarColor;
+    }
+
+    public String getAvatarPath() {
+        return avatarPath;
+    }
+    public OffsetDateTime getAvatarUpdatedAt() {
+        return avatarUpdatedAt;
+    }
+    public java.time.LocalDate getBirthDate() {
+        return birthDate;
+    }
+
+    public void changeAvatar(String path) {
+        this.avatarPath = path;
+        this.avatarUpdatedAt = OffsetDateTime.now();
+    }
+
+    public void removeAvatar() {
+        this.avatarPath = null;
+        this.avatarUpdatedAt = null;
     }
 
     public void updateProfile(String name, String nickname, String avatarColor) {

@@ -27,13 +27,16 @@ public class AccountAnonymizationService {
     private final JdbcTemplate jdbc;
     private final Clock clock;
     private final int afterDays;
+    private final AvatarService avatarService;
 
     public AccountAnonymizationService(
             JdbcTemplate jdbc,
             Clock clock,
-            @Value("${ANONYMIZE_AFTER_DAYS:30}") int afterDays) {
+            @Value("${ANONYMIZE_AFTER_DAYS:30}") int afterDays,
+            AvatarService avatarService) {
         this.jdbc = jdbc;
         this.clock = clock;
+        this.avatarService = avatarService;
         this.afterDays = afterDays;
     }
 
@@ -56,10 +59,14 @@ public class AccountAnonymizationService {
     }
 
     private void anonymize(UUID userId, OffsetDateTime now) {
+        List<String> avatars = jdbc.queryForList("SELECT avatar_path FROM users WHERE id = ? AND avatar_path IS NOT NULL",
+                String.class, userId);
         jdbc.update("""
                 UPDATE users SET name = 'Conta excluída', email = id || '@anonimizado.invalid',
-                       nickname = NULL, avatar_color = NULL, hash_password = '!', anonymized_at = ?
+                       nickname = NULL, avatar_color = NULL, avatar_path = NULL, avatar_updated_at = NULL,
+                       birth_date = NULL, hash_password = '!', anonymized_at = ?
                 WHERE id = ?""", now, userId);
+        avatars.forEach(avatarService::purge);
         jdbc.update("UPDATE task_steps SET text = ? WHERE task_id IN (SELECT id FROM tasks WHERE user_id = ?)", REMOVED, userId);
         jdbc.update("UPDATE tasks SET title = ? WHERE user_id = ?", REMOVED, userId);
         jdbc.update("UPDATE life_events SET note = NULL WHERE user_id = ?", userId);

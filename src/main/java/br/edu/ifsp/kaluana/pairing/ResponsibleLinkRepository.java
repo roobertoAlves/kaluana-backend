@@ -14,6 +14,12 @@ public interface ResponsibleLinkRepository extends JpaRepository<ResponsibleLink
     Optional<ResponsibleLink> findByResponsibleIdAndPrimaryUserId(UUID responsibleId, UUID primaryUserId);
 
     @Query("""
+            select count(l) > 0 from ResponsibleLink l
+            where (l.responsibleId = :a and l.primaryUserId = :b) or (l.responsibleId = :b and l.primaryUserId = :a)
+            """)
+    boolean existsBetween(@Param("a") UUID a, @Param("b") UUID b);
+
+    @Query("""
             select l from ResponsibleLink l
             where l.primaryUserId = :userId or l.responsibleId = :userId
             order by l.createdAt
